@@ -7,7 +7,7 @@
 #
 # Real data. Its broker is the release build (`broker`, not `broker-dev`), so
 # the proxy and the license API are compiled in (fount-broker
-# internal/policy/policy.go, https://api.fount.sh/proxy/) and no environment
+# internal/policy/policy.go, https://proxy.fount.sh/proxy/) and no environment
 # variable can point them elsewhere. It takes jobs only from releases of
 # fount-labs/fount-cloud.
 #
@@ -30,8 +30,11 @@ networks:
     allow:
       # Prod fount-infra's proxy: inference with the job's credential, which it
       # trusts only if fount-labs/fount-cloud's attested job-signing key signed
-      # it. The release broker's compiled-in host.
-      - api.fount.sh # TODO(G): after step 6, confirm the prod proxy takes the prod coordinator's job credentials; api.fount.sh is CloudFront, whose addresses rotate, and the allowlist is a snapshot of one DNS answer (see REVIEW.md)
+      # it. The release broker's compiled-in runner host (fount-broker v0.9.2+,
+      # policy.RunnerProxyBase): the proxy NLB on fixed Elastic IPs, not
+      # CloudFront, so this snapshot of its DNS answer stays right. Its A
+      # records must exist before this config deploys.
+      - proxy.fount.sh # TODO(G): after step 6, confirm the prod proxy takes the prod coordinator's job credentials
       # The first job finds Tinfoil's router before its first model call: the
       # list from atc, then the first router that verifies, else
       # inference.tinfoil.sh. Later jobs reuse its choice until it fails. The
@@ -54,11 +57,9 @@ networks:
 
 containers:
   - name: broker
-    # Candidate: fount-broker v0.8.6's release build,
-    # ghcr.io/fount-labs/fount-broker/broker@sha256:ab0420faed55696f7c2229ec0d76fc5bb095b55167d024b7b45dc2c051c1badc
-    # (has the cache-secret fix, 341ce0e). Pin the step-5 release, the same
-    # tag as the coordinator's image.
-    image: "TODO(G): ghcr.io/fount-labs/fount-broker/broker@sha256:<step 5 release>"
+    # fount-broker v0.9.2 (the step-5 release: security fixes and the
+    # proxy.fount.sh runner route), the same tag as the coordinator's image.
+    image: "ghcr.io/fount-labs/fount-broker/broker@sha256:2aaad70f371892f8f514b7d394a8dea6cee2521bb274c75e2ead49276453547c"
     networks: [broker-out]
     keys: [fount-link]
     # The link sends this enclave's document; the coordinator checks it.
@@ -95,10 +96,8 @@ containers:
       start_period: 1m
 
   - name: supervisor
-    # Candidate: fount-broker v0.8.6,
-    # ghcr.io/fount-labs/fount-broker/supervisor@sha256:eca91cabb9e1ce2d48504e62b2a8fa376d3c4306908304aac3f7d1b616899102.
-    # Pin the step-5 release.
-    image: "TODO(G): ghcr.io/fount-labs/fount-broker/supervisor@sha256:<step 5 release>"
+    # fount-broker v0.9.2.
+    image: "ghcr.io/fount-labs/fount-broker/supervisor@sha256:a90f3750508a5b2cef38aa44a2be21c484685d1cfc80f62658377284e8283267"
     # runsc needs it (§5.1b). It has authority over the whole enclave,
     # including the broker's fount-link key, so its image is open and pinned.
     cvm_admin: true

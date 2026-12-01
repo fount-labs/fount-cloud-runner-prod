@@ -18,7 +18,7 @@ by its release workflow and pinned by digest in `tinfoil-config.yml`:
 
 - **broker**: `fount-broker runner`, the **release** build. It dials the coordinator for jobs
   over an attested link, holds each job's credentials and relays the rest to the supervisor. Its
-  proxy is compiled in (`https://api.fount.sh/proxy/`); the dev build's `FOUNT_BROKER_PROXY` and
+  proxy is compiled in (`https://proxy.fount.sh/proxy/`, fount-broker v0.9.2+); the dev build's `FOUNT_BROKER_PROXY` and
   `FOUNT_BROKER_FOUNT_API` aren't read by it, so they aren't set.
 - **supervisor**: `fount-supervisor serve`. It runs each job in gVisor, in the harness image
   pinned by the same config.
@@ -27,12 +27,12 @@ by its release workflow and pinned by digest in `tinfoil-config.yml`:
 
 | Setting | Test (`fount-cloud-runner` `1304775`) | Here | Why |
 |---|---|---|---|
-| Broker image | `broker-dev` v0.8.0 | `broker` (release build), `TODO(G)` step 5 | A dev build reads endpoint overrides from the environment; a production runner must not. v0.8.0 also lacks the cache-secret fix. Candidate v0.8.6 `sha256:ab0420fa…`. |
-| Supervisor image | v0.8.0 | `TODO(G)` step 5 | Same release as the broker. Candidate v0.8.6 `sha256:eca91cab…`. |
+| Broker image | `broker-dev` v0.8.0 | `broker` (release build) v0.9.2 `sha256:2aaad70f…` | A dev build reads endpoint overrides from the environment; a production runner must not. v0.8.0 also lacks the cache-secret fix. |
+| Supervisor image | v0.8.0 | v0.9.2 `sha256:a90f3750…` | Same release as the broker. |
 | `FOUNT_COORDINATOR_REPO` | `fount-labs/fount-cloud-coordinator` | `fount-labs/fount-cloud` | The prod coordinator's config repo. |
 | `--coordinator` | `https://coordinator-a…` | `https://coordinator.fount.containers.tinfoil.dev` | The prod coordinator's origin. |
 | Allowlist: coordinator | `coordinator-a…` | `coordinator.fount.containers.tinfoil.dev` | It must resolve at deploy, so the coordinator runs first. |
-| Allowlist: proxy | `dev-api.fount.sh` | `api.fount.sh`, `TODO(G)` | The release broker's compiled-in host. See REVIEW.md on CloudFront and the allowlist. |
+| Allowlist: proxy | `dev-api.fount.sh` | `proxy.fount.sh` | The release broker's compiled-in runner host: prod fount-infra's proxy NLB (`-c proxyNlbDomain=proxy.fount.sh`) on Elastic IPs, so the allowlist's IP snapshot holds. Its A records must exist before this deploys. |
 | `FOUNT_BROKER_PROXY`, `FOUNT_BROKER_FOUNT_API` | `https://dev-api.fount.sh` | **dropped** | Read only by the dev build (`internal/policy/endpoints_dev.go`). |
 | `FOUNT_RUNNER_NAME` | declared bare | declared bare | Filled per container by `--variable`; `runner-prod-tm-<24 hex>` binds a team, anything else is the pool. |
 | `FOUNT_HARNESS_IMAGE`, supervisor `--image` | fount-app `3e26dfd0` | same, `TODO(G)` | The launch commit's harness; both must be the same digest. |
