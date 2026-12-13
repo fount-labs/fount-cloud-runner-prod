@@ -36,7 +36,7 @@ networks:
     allow:
       # Prod fount-infra's proxy: inference with the job's credential, which it
       # trusts only if fount-labs/fount-cloud's attested job-signing key signed
-      # it. The release broker's compiled-in runner host (fount-broker v0.10.8,
+      # it. The release broker's compiled-in runner host (fount-broker v0.11.0,
       # policy.RunnerProxyBase): the proxy NLB on fixed Elastic IPs, not
       # CloudFront, so this snapshot of its DNS answer stays right. Its A
       # records must exist before this config deploys.
@@ -63,10 +63,8 @@ networks:
 
 containers:
   - name: broker
-    # fount-broker v0.10.8's release build, the same tag as the coordinator's
-    # image. TODO(G): repin with the coordinator to the broker release carrying
-    # the prod policy pins (fount-broker prod/cloud-origin).
-    image: "ghcr.io/fount-labs/fount-broker/broker@sha256:c04643e6cd8f68f39eaa99a5518d4a08d0642847ad66fd7bdeaff8ee3cd31667"
+    # fount-broker v0.11.0's release build, the same tag as the coordinator's image.
+    image: "ghcr.io/fount-labs/fount-broker/broker@sha256:aef1497f0585be39b7f2dcfbe676b808a6a0e189065880a2b8cdd5a145204b0a"
     networks: [broker-out]
     keys: [fount-link]
     # The link sends this enclave's document; the coordinator checks it.
@@ -105,8 +103,8 @@ containers:
       start_period: 1m
 
   - name: supervisor
-    # fount-broker v0.10.8.
-    image: "ghcr.io/fount-labs/fount-broker/supervisor@sha256:6cca04c0c23a34dda27c6af2e05d27f626ab65fda706d1b19ff5978c7ea8c897"
+    # fount-broker v0.11.0.
+    image: "ghcr.io/fount-labs/fount-broker/supervisor@sha256:0eab2e749cb0ce47ac46aeb232249261289ca5f1255c72b7888f7a44615d3af0"
     # runsc needs it (§5.1b). It has authority over the whole enclave,
     # including the broker's fount-link key, so its image is open and pinned.
     cvm_admin: true

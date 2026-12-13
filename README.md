@@ -18,7 +18,7 @@ by its release workflow and pinned by digest in `tinfoil-config.yml`:
 
 - **broker**: `fount-broker runner`, the **release** build. It dials the coordinator for jobs
   over an attested link, holds each job's credentials and relays the rest to the supervisor. Its
-  proxy is compiled in (`https://proxy.fount.sh/proxy/`, fount-broker v0.9.2+, pinned at v0.10.8); the dev build's `FOUNT_BROKER_PROXY` and
+  proxy is compiled in (`https://proxy.fount.sh/proxy/`, fount-broker v0.9.2+, pinned at v0.11.0); the dev build's `FOUNT_BROKER_PROXY` and
   `FOUNT_BROKER_FOUNT_API` aren't read by it, so they aren't set.
 - **supervisor**: `fount-supervisor serve`. It runs each job in gVisor, in the harness image
   pinned by the same config.
@@ -27,8 +27,8 @@ by its release workflow and pinned by digest in `tinfoil-config.yml`:
 
 | Setting | Test (`fount-cloud-runner` v0.6.4, `3776717`) | Here | Why |
 |---|---|---|---|
-| Broker image | `broker-dev` v0.10.0 | `broker` (release build) v0.10.8 `sha256:c04643e6…`, `TODO(G)` | A dev build reads endpoint overrides from the environment; a production runner must not. Repin with the coordinator to the broker release carrying the prod policy pins. |
-| Supervisor image | v0.10.0 | v0.10.8 `sha256:6cca04c0…` | Same release as the broker. |
+| Broker image | `broker-dev` v0.10.0 | `broker` (release build) v0.11.0 `sha256:aef1497f…` | A dev build reads endpoint overrides from the environment; a production runner must not. Same tag as the coordinator. |
+| Supervisor image | v0.10.0 | v0.11.0 `sha256:0eab2e74…` | Same release as the broker. |
 | `FOUNT_COORDINATOR_REPO` | `fount-labs/fount-cloud-coordinator` | `fount-labs/fount-cloud` | The prod coordinator's config repo. |
 | `--coordinator` | `https://coordinator-a…` | `https://coordinator.fount.containers.tinfoil.dev` | The prod coordinator's origin. |
 | `--coordinator-min-tag` | not set | `v0.1.0` | The oldest `fount-cloud` release the coordinator may run, so a rolled-back coordinator gets no jobs. |
