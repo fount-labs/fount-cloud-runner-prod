@@ -40,7 +40,7 @@ networks:
       # policy.RunnerProxyBase): the proxy NLB on fixed Elastic IPs, not
       # CloudFront, so this snapshot of its DNS answer stays right. Its A
       # records must exist before this config deploys.
-      - proxy.fount.sh # TODO(G): after step 6, confirm the prod proxy takes the prod coordinator's job credentials
+      - proxy.fount.sh # the prod proxy trusts fount-labs/fount-cloud at coordinator.fount… from v0.1.0 (task definition checked 2026-12-13)
       # The first job finds Tinfoil's router before its first model call: the
       # list from atc, then the first router that verifies, else
       # inference.tinfoil.sh. Later jobs reuse its choice until it fails. The
@@ -80,7 +80,7 @@ containers:
       - FOUNT_COORDINATOR_REPO: "fount-labs/fount-cloud" # its releases are the only coordinator it takes jobs from
       # The harness, private in GHCR. Must be the same digest as the
       # supervisor's --image below.
-      - FOUNT_HARNESS_IMAGE: "ghcr.io/fount-labs/fount-runner@sha256:c110fd0819ea3affefb4a4f775ce3b2a233a4fea2da93b9a1c3e384409b43e08" # fount-app 3b9e3ded, the test runner's (fount-cloud-runner v0.6.4). TODO(G): the launch commit's harness (fount runner-image workflow), here and in --image
+      - FOUNT_HARNESS_IMAGE: "ghcr.io/fount-labs/fount-runner@sha256:c110fd0819ea3affefb4a4f775ce3b2a233a4fea2da93b9a1c3e384409b43e08" # fount-app 3b9e3ded, the harness the dev end-to-end runs passed on (fount-cloud-runner v0.6.4); a newer one is a runner release, here and in --image
       # Bare, so each container's --variable fills it (--name). A team's runner
       # is runner-prod-tm-<24 hex>, and the coordinator binds it to that team
       # when it links in. Unmeasured: a host that lies only sends a team's jobs
