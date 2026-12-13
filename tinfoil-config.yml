@@ -30,7 +30,7 @@ networks:
     allow:
       # Prod fount-infra's proxy: inference with the job's credential, which it
       # trusts only if fount-labs/fount-cloud's attested job-signing key signed
-      # it. The release broker's compiled-in runner host (fount-broker v0.9.2+,
+      # it. The release broker's compiled-in runner host (fount-broker v0.10.8,
       # policy.RunnerProxyBase): the proxy NLB on fixed Elastic IPs, not
       # CloudFront, so this snapshot of its DNS answer stays right. Its A
       # records must exist before this config deploys.
@@ -57,15 +57,18 @@ networks:
 
 containers:
   - name: broker
-    # fount-broker v0.9.2 (the step-5 release: security fixes and the
-    # proxy.fount.sh runner route), the same tag as the coordinator's image.
-    image: "ghcr.io/fount-labs/fount-broker/broker@sha256:2aaad70f371892f8f514b7d394a8dea6cee2521bb274c75e2ead49276453547c"
+    # fount-broker v0.10.8's release build, the same tag as the coordinator's
+    # image. TODO(G): repin with the coordinator to the broker release carrying
+    # the prod policy pins (fount-broker prod/cloud-origin).
+    image: "ghcr.io/fount-labs/fount-broker/broker@sha256:c04643e6cd8f68f39eaa99a5518d4a08d0642847ad66fd7bdeaff8ee3cd31667"
     networks: [broker-out]
     keys: [fount-link]
     # The link sends this enclave's document; the coordinator checks it.
     attestation: true
     restart: always
-    command: ["runner", "--listen", "0.0.0.0:7400", "--coordinator", "https://coordinator.fount.containers.tinfoil.dev"]
+    # --coordinator-min-tag: the oldest fount-labs/fount-cloud release the
+    # coordinator may run, so a rolled-back coordinator gets no jobs.
+    command: ["runner", "--listen", "0.0.0.0:7400", "--coordinator", "https://coordinator.fount.containers.tinfoil.dev", "--coordinator-min-tag", "v0.1.0"]
     volumes:
       - harness-blobs:/harness-blobs
       - sockets:/sockets
@@ -73,7 +76,7 @@ containers:
       - FOUNT_COORDINATOR_REPO: "fount-labs/fount-cloud" # its releases are the only coordinator it takes jobs from
       # The harness, private in GHCR. Must be the same digest as the
       # supervisor's --image below.
-      - FOUNT_HARNESS_IMAGE: "ghcr.io/fount-labs/fount-runner@sha256:979eecc442c52793e09342d338b7ec7e69bea4c47c2ec578596e0bc25ccda74a" # fount-app 3e26dfd0. TODO(G): the launch commit's harness (fount runner-image workflow), here and in --image
+      - FOUNT_HARNESS_IMAGE: "ghcr.io/fount-labs/fount-runner@sha256:c110fd0819ea3affefb4a4f775ce3b2a233a4fea2da93b9a1c3e384409b43e08" # fount-app 3b9e3ded, the test runner's (fount-cloud-runner v0.6.4). TODO(G): the launch commit's harness (fount runner-image workflow), here and in --image
       # Bare, so each container's --variable fills it (--name). A team's runner
       # is runner-prod-tm-<24 hex>, and the coordinator binds it to that team
       # when it links in. Unmeasured: a host that lies only sends a team's jobs
@@ -96,15 +99,15 @@ containers:
       start_period: 1m
 
   - name: supervisor
-    # fount-broker v0.9.2.
-    image: "ghcr.io/fount-labs/fount-broker/supervisor@sha256:a90f3750508a5b2cef38aa44a2be21c484685d1cfc80f62658377284e8283267"
+    # fount-broker v0.10.8.
+    image: "ghcr.io/fount-labs/fount-broker/supervisor@sha256:6cca04c0c23a34dda27c6af2e05d27f626ab65fda706d1b19ff5978c7ea8c897"
     # runsc needs it (§5.1b). It has authority over the whole enclave,
     # including the broker's fount-link key, so its image is open and pinned.
     cvm_admin: true
     networks: []
     restart: always
     # 16 at once with 2 cores each; the coordinator's --slots matches.
-    command: ["serve", "--image", "sha256:979eecc442c52793e09342d338b7ec7e69bea4c47c2ec578596e0bc25ccda74a", "--max-jobs", "16", "--cpus", "2"]
+    command: ["serve", "--image", "sha256:c110fd0819ea3affefb4a4f775ce3b2a233a4fea2da93b9a1c3e384409b43e08", "--max-jobs", "16", "--cpus", "2"]
     volumes:
       - harness-blobs:/harness-blobs
       - sockets:/sockets
