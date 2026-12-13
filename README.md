@@ -18,24 +18,25 @@ by its release workflow and pinned by digest in `tinfoil-config.yml`:
 
 - **broker**: `fount-broker runner`, the **release** build. It dials the coordinator for jobs
   over an attested link, holds each job's credentials and relays the rest to the supervisor. Its
-  proxy is compiled in (`https://proxy.fount.sh/proxy/`, fount-broker v0.9.2+); the dev build's `FOUNT_BROKER_PROXY` and
+  proxy is compiled in (`https://proxy.fount.sh/proxy/`, fount-broker v0.9.2+, pinned at v0.10.8); the dev build's `FOUNT_BROKER_PROXY` and
   `FOUNT_BROKER_FOUNT_API` aren't read by it, so they aren't set.
 - **supervisor**: `fount-supervisor serve`. It runs each job in gVisor, in the harness image
   pinned by the same config.
 
 ## Against the test runner
 
-| Setting | Test (`fount-cloud-runner` `1304775`) | Here | Why |
+| Setting | Test (`fount-cloud-runner` v0.6.4, `3776717`) | Here | Why |
 |---|---|---|---|
-| Broker image | `broker-dev` v0.8.0 | `broker` (release build) v0.9.2 `sha256:2aaad70f…` | A dev build reads endpoint overrides from the environment; a production runner must not. v0.8.0 also lacks the cache-secret fix. |
-| Supervisor image | v0.8.0 | v0.9.2 `sha256:a90f3750…` | Same release as the broker. |
+| Broker image | `broker-dev` v0.10.0 | `broker` (release build) v0.10.8 `sha256:c04643e6…`, `TODO(G)` | A dev build reads endpoint overrides from the environment; a production runner must not. Repin with the coordinator to the broker release carrying the prod policy pins. |
+| Supervisor image | v0.10.0 | v0.10.8 `sha256:6cca04c0…` | Same release as the broker. |
 | `FOUNT_COORDINATOR_REPO` | `fount-labs/fount-cloud-coordinator` | `fount-labs/fount-cloud` | The prod coordinator's config repo. |
 | `--coordinator` | `https://coordinator-a…` | `https://coordinator.fount.containers.tinfoil.dev` | The prod coordinator's origin. |
+| `--coordinator-min-tag` | not set | `v0.1.0` | The oldest `fount-cloud` release the coordinator may run, so a rolled-back coordinator gets no jobs. |
 | Allowlist: coordinator | `coordinator-a…` | `coordinator.fount.containers.tinfoil.dev` | It must resolve at deploy, so the coordinator runs first. |
 | Allowlist: proxy | `dev-api.fount.sh` | `proxy.fount.sh` | The release broker's compiled-in runner host: prod fount-infra's proxy NLB (`-c proxyNlbDomain=proxy.fount.sh`) on Elastic IPs, so the allowlist's IP snapshot holds. Its A records must exist before this deploys. |
 | `FOUNT_BROKER_PROXY`, `FOUNT_BROKER_FOUNT_API` | `https://dev-api.fount.sh` | **dropped** | Read only by the dev build (`internal/policy/endpoints_dev.go`). |
 | `FOUNT_RUNNER_NAME` | declared bare | declared bare | Filled per container by `--variable`; `runner-prod-tm-<24 hex>` binds a team, anything else is the pool. |
-| `FOUNT_HARNESS_IMAGE`, supervisor `--image` | fount-app `3e26dfd0` | same, `TODO(G)` | The launch commit's harness; both must be the same digest. |
+| `FOUNT_HARNESS_IMAGE`, supervisor `--image` | fount-app `3b9e3ded` | same, `TODO(G)` | The launch commit's harness; both must be the same digest. |
 | Secret `FOUNT_BROKER_REGISTRY_TOKEN` | yes | kept | Read-only token for the private harness. |
 | Tinfoil router, websearch, ghcr.io hosts | yes | same | Inference and the harness pull. |
 | `cvm-version`, `cpus`, `memory`, `--max-jobs 16 --cpus 2`, shim | | same | The coordinator's `--slots 16` matches. |
