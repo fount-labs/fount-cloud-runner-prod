@@ -36,7 +36,7 @@ by its release workflow and pinned by digest in `tinfoil-config.yml`:
 | Allowlist: proxy | `dev-api.fount.sh` | `proxy.fount.sh` | The release broker's compiled-in runner host: prod fount-infra's proxy NLB (`-c proxyNlbDomain=proxy.fount.sh`) on Elastic IPs, so the allowlist's IP snapshot holds. Its A records must exist before this deploys. |
 | `FOUNT_BROKER_PROXY`, `FOUNT_BROKER_FOUNT_API` | `https://dev-api.fount.sh` | **dropped** | Read only by the dev build (`internal/policy/endpoints_dev.go`). |
 | `FOUNT_RUNNER_NAME` | declared bare | declared bare | Filled per container by `--variable`; `runner-prod-tm-<24 hex>` binds a team, anything else is the pool. |
-| `FOUNT_HARNESS_IMAGE`, supervisor `--image` | fount-app `3b9e3ded` | same, `TODO(G)` | The launch commit's harness; both must be the same digest. |
+| `FOUNT_HARNESS_IMAGE`, supervisor `--image` | fount-app `3b9e3ded` | same | The harness the dev end-to-end runs passed on; launch takes it, a newer one is a runner release. Both must be the same digest. |
 | Secret `FOUNT_BROKER_REGISTRY_TOKEN` | yes | kept | Read-only token for the private harness. |
 | Tinfoil router, websearch, ghcr.io hosts | yes | same | Inference and the harness pull. |
 | `cvm-version`, shim | | same | |
