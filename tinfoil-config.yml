@@ -15,8 +15,14 @@
 # release check greps for that marker and refuses a tag while one is left in
 # this file, comments included.
 cvm-version: 0.14.19 # https://github.com/tinfoilsh/cvmimage/releases/latest, no `v`
-cpus: 8
-memory: 32768
+# 4 cores / 16 GB, 8 jobs at once (fount docs/features/fount-fleet/
+# m4-cloud-runners.md §5.2): 8 PDF jobs at once ran in a Tinfoil enclave
+# under 7 GB together, agent jobs peak at ~300-360 MiB and the PDF index step
+# at ~0.7-0.9 GiB, and jobs mostly wait on inference. About 4 GB is fixed (the
+# harness image in RAM, the OS, broker and supervisor), which leaves 12 GiB:
+# 8 sandboxes at 1.5 GiB each.
+cpus: 4
+memory: 16384
 
 # The link's per-boot key (internal/link). The coordinator's enclave declares
 # the same id for its own end.
@@ -106,8 +112,11 @@ containers:
     cvm_admin: true
     networks: []
     restart: always
-    # 16 at once with 2 cores each; the coordinator's --slots matches.
-    command: ["serve", "--image", "sha256:c110fd0819ea3affefb4a4f775ce3b2a233a4fea2da93b9a1c3e384409b43e08", "--max-jobs", "16", "--cpus", "2"]
+    # 8 at once, each capped at 2 cores (CPU is shared: an index step uses
+    # ~2, an agent step waiting on inference little) and 1.5 GiB, so 8 at
+    # their caps fit the 12 GiB left after the fixed 4. The coordinator's
+    # --slots matches.
+    command: ["serve", "--image", "sha256:c110fd0819ea3affefb4a4f775ce3b2a233a4fea2da93b9a1c3e384409b43e08", "--max-jobs", "8", "--cpus", "2", "--memory-mib", "1536"]
     volumes:
       - harness-blobs:/harness-blobs
       - sockets:/sockets
