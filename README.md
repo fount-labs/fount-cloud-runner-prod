@@ -39,7 +39,8 @@ by its release workflow and pinned by digest in `tinfoil-config.yml`:
 | `FOUNT_HARNESS_IMAGE`, supervisor `--image` | fount-app `3b9e3ded` | same, `TODO(G)` | The launch commit's harness; both must be the same digest. |
 | Secret `FOUNT_BROKER_REGISTRY_TOKEN` | yes | kept | Read-only token for the private harness. |
 | Tinfoil router, websearch, ghcr.io hosts | yes | same | Inference and the harness pull. |
-| `cvm-version`, `cpus`, `memory`, `--max-jobs 16 --cpus 2`, shim | | same | The coordinator's `--slots 16` matches. |
+| `cvm-version`, shim | | same | |
+| `cpus: 4`, `memory: 16384`, `--max-jobs 8 --cpus 2 --memory-mib 1536` | | 4 cores / 16 GB, not the test runner's 8 / 32 | 8 jobs at once at 1.5 GiB each fit the 12 GiB left after ~4 GB fixed (fount `m4-cloud-runners.md` §5.2: 8 PDF jobs ran under 7 GB together). The coordinator's `--slots 8` matches. |
 
 ## Secrets
 
