@@ -80,7 +80,7 @@ containers:
       - FOUNT_COORDINATOR_REPO: "fount-labs/fount-cloud" # its releases are the only coordinator it takes jobs from
       # The harness, private in GHCR. Must be the same digest as the
       # supervisor's --image below.
-      - FOUNT_HARNESS_IMAGE: "ghcr.io/fount-labs/fount-runner@sha256:c110fd0819ea3affefb4a4f775ce3b2a233a4fea2da93b9a1c3e384409b43e08" # fount-app 3b9e3ded, the harness the dev end-to-end runs passed on (fount-cloud-runner v0.6.4); a newer one is a runner release, here and in --image
+      - FOUNT_HARNESS_IMAGE: "ghcr.io/fount-labs/fount-runner@sha256:910586753ef5779f3e2f45526ce733fa7ae90c3657382dddce86e25af2744c52" # fount-app ca955ca4 (runner-image run 49409223096, smoke passed): a mail turn names its thread's earlier emails; a newer one is a runner release, here and in --image
       # Bare, so each container's --variable fills it (--name). A team's runner
       # is runner-prod-tm-<24 hex>, and the coordinator binds it to that team
       # when it links in. Unmeasured: a host that lies only sends a team's jobs
@@ -114,7 +114,7 @@ containers:
     # ~2, an agent step waiting on inference little) and 1.5 GiB, so 8 at
     # their caps fit the 12 GiB left after the fixed 4. The coordinator's
     # --slots matches.
-    command: ["serve", "--image", "sha256:c110fd0819ea3affefb4a4f775ce3b2a233a4fea2da93b9a1c3e384409b43e08", "--max-jobs", "8", "--cpus", "2", "--memory-mib", "1536"]
+    command: ["serve", "--image", "sha256:910586753ef5779f3e2f45526ce733fa7ae90c3657382dddce86e25af2744c52", "--max-jobs", "8", "--cpus", "2", "--memory-mib", "1536"]
     volumes:
       - harness-blobs:/harness-blobs
       - sockets:/sockets
