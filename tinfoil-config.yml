@@ -14,7 +14,7 @@
 # DRAFT. Each value not known yet carries a TODO marker naming work G. The
 # release check greps for that marker and refuses a tag while one is left in
 # this file, comments included.
-cvm-version: 0.14.19 # https://github.com/tinfoilsh/cvmimage/releases/latest, no `v`
+cvm-version: 0.14.21 # https://github.com/tinfoilsh/cvmimage/releases/latest, no `v`
 # 4 cores / 16 GB, 8 jobs at once (fount docs/features/fount-fleet/
 # m4-cloud-runners.md §5.2): 8 PDF jobs at once ran in a Tinfoil enclave
 # under 7 GB together, agent jobs peak at ~300-360 MiB and the PDF index step
